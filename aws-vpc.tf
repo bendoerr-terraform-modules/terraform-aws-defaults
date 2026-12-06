@@ -28,7 +28,7 @@ locals {
 
 module "vpc_default" {
   source     = "terraform-aws-modules/vpc/aws"
-  version    = "6.7.3"
+  version    = "6.8.0"
   create_vpc = true
 
   name = module.label_network.id
