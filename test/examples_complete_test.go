@@ -39,7 +39,7 @@ func setupAWSAndPreserveAlias(t *testing.T, region string) *budgets.Client {
 
 	if len(aa.AccountAliases) > 0 {
 		accountAlias := aa.AccountAliases[0]
-		t.Cleanup(func() { restoreAccountAlias(t, cfg, accountAlias) })
+		t.Cleanup(func() { restoreAccountAlias(t, &cfg, accountAlias) })
 	}
 
 	budgetsSvc := budgets.NewFromConfig(cfg)
@@ -49,9 +49,9 @@ func setupAWSAndPreserveAlias(t *testing.T, region string) *budgets.Client {
 // restoreAccountAlias idempotently sets the account alias back to target.
 // AWS accounts hold at most one alias, so if the target is already set we
 // no-op; if a different alias is set we delete it before creating.
-func restoreAccountAlias(t *testing.T, cfg aws.Config, target string) {
+func restoreAccountAlias(t *testing.T, cfg *aws.Config, target string) {
 	t.Helper()
-	svc := iam.NewFromConfig(cfg)
+	svc := iam.NewFromConfig(*cfg)
 
 	current, err := svc.ListAccountAliases(context.TODO(), &iam.ListAccountAliasesInput{})
 	if err != nil {
@@ -234,7 +234,7 @@ func assertBudget(t *testing.T, budgetsSvc *budgets.Client, terraformOptions *te
 	}
 }
 
-func makediff(want interface{}, got interface{}) string {
+func makediff(want, got interface{}) string {
 	s := fmt.Sprintf("\nwant: %# v", pretty.Formatter(want))
 	s = fmt.Sprintf("%s\ngot: %# v", s, pretty.Formatter(got))
 	diffs := pretty.Diff(want, got)
