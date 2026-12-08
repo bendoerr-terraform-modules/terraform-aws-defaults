@@ -81,6 +81,7 @@ func restoreAccountAlias(t *testing.T, cfg aws.Config, target string) {
 }
 
 func TestDefaults(t *testing.T) {
+	ctx := context.Background()
 	budgetsSvc := setupAWSAndPreserveAlias(t, "us-east-1")
 
 	// Setup terratest
@@ -97,18 +98,19 @@ func TestDefaults(t *testing.T) {
 	}
 
 	// At the end of the test, run `terraform destroy` to clean up any resources that were created
-	defer terraform.Destroy(t, terraformOptions)
+	defer terraform.DestroyContext(t, ctx, terraformOptions)
 
 	// This will run `terraform init` and `terraform apply` and fail the test if there are any errors
-	terraform.InitAndApply(t, terraformOptions)
+	terraform.InitAndApplyContext(t, ctx, terraformOptions)
 
-	pretty.Print(terraform.OutputAll(t, terraformOptions))
+	pretty.Print(terraform.OutputAllContext(t, ctx, terraformOptions))
 
 	// Verify the billing budget
 	assertBudget(t, budgetsSvc, terraformOptions, "1.0")
 }
 
 func TestDualStack(t *testing.T) {
+	ctx := context.Background()
 	budgetsSvc := setupAWSAndPreserveAlias(t, "us-east-1")
 
 	// Setup terratest
@@ -123,32 +125,32 @@ func TestDualStack(t *testing.T) {
 		VarFiles:     []string{"dual-stack.tfvars"},
 	}
 
-	defer terraform.Destroy(t, terraformOptions)
+	defer terraform.DestroyContext(t, ctx, terraformOptions)
 
-	terraform.InitAndApply(t, terraformOptions)
+	terraform.InitAndApplyContext(t, ctx, terraformOptions)
 
-	pretty.Print(terraform.OutputAll(t, terraformOptions))
+	pretty.Print(terraform.OutputAllContext(t, ctx, terraformOptions))
 
 	// Verify IPv6 CIDR is assigned to the VPC
-	vpcIPv6CIDR := terraform.Output(t, terraformOptions, "vpc_ipv6_cidr_block")
+	vpcIPv6CIDR := terraform.OutputContext(t, ctx, terraformOptions, "vpc_ipv6_cidr_block")
 	if vpcIPv6CIDR == "" {
 		t.Fatal(makediff("non-empty vpc_ipv6_cidr_block", vpcIPv6CIDR))
 	}
 
 	// Verify public subnets have IPv6 CIDRs
-	publicIPv6CIDRs := terraform.OutputList(t, terraformOptions, "vpc_public_subnet_ipv6_cidr_blocks")
+	publicIPv6CIDRs := terraform.OutputListContext(t, ctx, terraformOptions, "vpc_public_subnet_ipv6_cidr_blocks")
 	if len(publicIPv6CIDRs) == 0 {
 		t.Fatal(makediff("non-empty vpc_public_subnet_ipv6_cidr_blocks", publicIPv6CIDRs))
 	}
 
 	// Verify private subnets have IPv6 CIDRs
-	privateIPv6CIDRs := terraform.OutputList(t, terraformOptions, "vpc_private_subnet_ipv6_cidr_blocks")
+	privateIPv6CIDRs := terraform.OutputListContext(t, ctx, terraformOptions, "vpc_private_subnet_ipv6_cidr_blocks")
 	if len(privateIPv6CIDRs) == 0 {
 		t.Fatal(makediff("non-empty vpc_private_subnet_ipv6_cidr_blocks", privateIPv6CIDRs))
 	}
 
 	// Dual-stack creates an egress-only IGW for private subnet IPv6 traffic
-	egressOnlyIGW := terraform.Output(t, terraformOptions, "vpc_egress_only_internet_gateway_id")
+	egressOnlyIGW := terraform.OutputContext(t, ctx, terraformOptions, "vpc_egress_only_internet_gateway_id")
 	if egressOnlyIGW == "" {
 		t.Fatal(makediff("non-empty vpc_egress_only_internet_gateway_id", egressOnlyIGW))
 	}
@@ -158,6 +160,7 @@ func TestDualStack(t *testing.T) {
 }
 
 func TestIPv6Only(t *testing.T) {
+	ctx := context.Background()
 	budgetsSvc := setupAWSAndPreserveAlias(t, "us-east-1")
 
 	// Setup terratest
@@ -172,32 +175,32 @@ func TestIPv6Only(t *testing.T) {
 		VarFiles:     []string{"ipv6-only.tfvars"},
 	}
 
-	defer terraform.Destroy(t, terraformOptions)
+	defer terraform.DestroyContext(t, ctx, terraformOptions)
 
-	terraform.InitAndApply(t, terraformOptions)
+	terraform.InitAndApplyContext(t, ctx, terraformOptions)
 
-	pretty.Print(terraform.OutputAll(t, terraformOptions))
+	pretty.Print(terraform.OutputAllContext(t, ctx, terraformOptions))
 
 	// Verify IPv6 CIDR is assigned to the VPC
-	vpcIPv6CIDR := terraform.Output(t, terraformOptions, "vpc_ipv6_cidr_block")
+	vpcIPv6CIDR := terraform.OutputContext(t, ctx, terraformOptions, "vpc_ipv6_cidr_block")
 	if vpcIPv6CIDR == "" {
 		t.Fatal(makediff("non-empty vpc_ipv6_cidr_block", vpcIPv6CIDR))
 	}
 
 	// Verify public subnets have IPv6 CIDRs
-	publicIPv6CIDRs := terraform.OutputList(t, terraformOptions, "vpc_public_subnet_ipv6_cidr_blocks")
+	publicIPv6CIDRs := terraform.OutputListContext(t, ctx, terraformOptions, "vpc_public_subnet_ipv6_cidr_blocks")
 	if len(publicIPv6CIDRs) == 0 {
 		t.Fatal(makediff("non-empty vpc_public_subnet_ipv6_cidr_blocks", publicIPv6CIDRs))
 	}
 
 	// Verify private subnets have IPv6 CIDRs
-	privateIPv6CIDRs := terraform.OutputList(t, terraformOptions, "vpc_private_subnet_ipv6_cidr_blocks")
+	privateIPv6CIDRs := terraform.OutputListContext(t, ctx, terraformOptions, "vpc_private_subnet_ipv6_cidr_blocks")
 	if len(privateIPv6CIDRs) == 0 {
 		t.Fatal(makediff("non-empty vpc_private_subnet_ipv6_cidr_blocks", privateIPv6CIDRs))
 	}
 
 	// Verify egress-only IGW is created (IPv6-only mode)
-	egressOnlyIGW := terraform.Output(t, terraformOptions, "vpc_egress_only_internet_gateway_id")
+	egressOnlyIGW := terraform.OutputContext(t, ctx, terraformOptions, "vpc_egress_only_internet_gateway_id")
 	if egressOnlyIGW == "" {
 		t.Fatal(makediff("non-empty vpc_egress_only_internet_gateway_id", egressOnlyIGW))
 	}
@@ -207,10 +210,11 @@ func TestIPv6Only(t *testing.T) {
 }
 
 func assertBudget(t *testing.T, budgetsSvc *budgets.Client, terraformOptions *terraform.Options, expectedLimit string) {
+	ctx := context.Background()
 	t.Helper()
 
-	budgetName := terraform.Output(t, terraformOptions, "aws_budgets_budget_monthly_total_name")
-	budgetAccount := terraform.Output(t, terraformOptions, "aws_budgets_budget_monthly_total_account")
+	budgetName := terraform.OutputContext(t, ctx, terraformOptions, "aws_budgets_budget_monthly_total_name")
+	budgetAccount := terraform.OutputContext(t, ctx, terraformOptions, "aws_budgets_budget_monthly_total_account")
 
 	budgetDesc, err := budgetsSvc.DescribeBudget(context.TODO(), &budgets.DescribeBudgetInput{
 		AccountId:  &budgetAccount,
