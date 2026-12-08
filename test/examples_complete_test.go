@@ -92,7 +92,7 @@ func TestDefaults(t *testing.T) {
 	terraformOptions := &terraform.Options{
 		// The path to where our Terraform code is located
 		TerraformDir: tempTestFolder,
-		Upgrade:      true,
+		Upgrade:      false,
 		VarFiles:     []string{"complete.tfvars"},
 	}
 
@@ -119,7 +119,7 @@ func TestDualStack(t *testing.T) {
 
 	terraformOptions := &terraform.Options{
 		TerraformDir: tempTestFolder,
-		Upgrade:      true,
+		Upgrade:      false,
 		VarFiles:     []string{"dual-stack.tfvars"},
 	}
 
@@ -168,7 +168,7 @@ func TestIPv6Only(t *testing.T) {
 
 	terraformOptions := &terraform.Options{
 		TerraformDir: tempTestFolder,
-		Upgrade:      true,
+		Upgrade:      false,
 		VarFiles:     []string{"ipv6-only.tfvars"},
 	}
 
