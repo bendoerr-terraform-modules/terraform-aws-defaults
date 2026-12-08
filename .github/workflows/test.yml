@@ -83,8 +83,22 @@ jobs:
           go-version-file: test/go.mod
           cache: true
 
-      - name: "Setup Terraform"
-        uses: step-security/setup-terraform@856d52e2f56619a4928ffc98bf60837d96a8e682 # v4.0.1
+      - name: "Set up Terraform 1.17.3 (sha256-pinned, HCSEC-2026-64)"
+        # HashiCorp CI breach (HCSEC-2026-64): setup-terraform downloads the binary and verifies
+        # nothing, so the zip is checked against a hash taken from the signature-verified
+        # terraform_1.17.3_SHA256SUMS (HashiCorp key C874 011F 0AB4 0511 0D02 1055 3436 5D94 72D7 468F).
+        shell: bash
+        env:
+          TF_VERSION: "1.17.3"
+          TF_ZIP_SHA256: "c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510"
+        run: |
+          set -euo pipefail
+          zip="$RUNNER_TEMP/terraform_${TF_VERSION}_linux_amd64.zip"
+          curl -fsSL -o "$zip" "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip"
+          echo "${TF_ZIP_SHA256}  $zip" | sha256sum -c -
+          unzip -q -o "$zip" -d "$RUNNER_TEMP/terraform-bin"
+          echo "$RUNNER_TEMP/terraform-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/terraform-bin/terraform" version
 
       - name: "Configure AWS Credentials"
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
