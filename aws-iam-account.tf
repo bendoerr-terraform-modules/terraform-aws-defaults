@@ -7,7 +7,7 @@ module "label_account_alias" {
 
 module "iam_account" {
   source  = "terraform-aws-modules/iam/aws//modules/iam-account"
-  version = "6.11.3"
+  version = "6.12.0"
 
   account_alias = module.label_account_alias.id
 
