@@ -45,3 +45,5 @@ updates:
       prefix: "⬆️ gha:"
     cooldown:
       default-days: 14
+      exclude:
+        - "bendoerr-terraform-modules/*"

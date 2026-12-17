@@ -21,4 +21,4 @@ jobs:
       contents: read
       security-events: write
       id-token: write
-    uses: bendoerr-terraform-modules/workflows/.github/workflows/scorecard.yml@d72cfaafccf23642aaf8bd317bf68f6d9bacd635 # v1.3.0
+    uses: bendoerr-terraform-modules/workflows/.github/workflows/scorecard.yml@6dc90e3b2c08d02acd08571fb5dbf7d9e78a38d4 # v1.3.4
