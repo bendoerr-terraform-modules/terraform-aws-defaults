@@ -20,7 +20,7 @@ jobs:
       id-token: write
     steps:
       - name: "Harden Runner"
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -107,7 +107,7 @@ jobs:
           aws-region: us-east-1
 
       - name: "Acquire sandbox lock"
-        uses: bendoerr-terraform-modules/workflows/.github/actions/sandbox-lock@d72cfaafccf23642aaf8bd317bf68f6d9bacd635 # v1.3.0
+        uses: bendoerr-terraform-modules/workflows/.github/actions/sandbox-lock@6dc90e3b2c08d02acd08571fb5dbf7d9e78a38d4 # v1.3.4
         with:
           mode: acquire
           role: reader
@@ -135,7 +135,7 @@ jobs:
 
       - name: "Release sandbox lock"
         if: always()
-        uses: bendoerr-terraform-modules/workflows/.github/actions/sandbox-lock@d72cfaafccf23642aaf8bd317bf68f6d9bacd635 # v1.3.0
+        uses: bendoerr-terraform-modules/workflows/.github/actions/sandbox-lock@6dc90e3b2c08d02acd08571fb5dbf7d9e78a38d4 # v1.3.4
         with:
           mode: release
           role: reader
